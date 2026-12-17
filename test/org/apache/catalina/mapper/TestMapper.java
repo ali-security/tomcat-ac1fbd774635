@@ -312,6 +312,39 @@ public class TestMapper extends LoggingBaseTest {
     }
 
     @Test
+    public void testMapAbsoluteHostName() throws Exception {
+        MappingData mappingData = new MappingData();
+        // Absolute (fully qualified) host names end with a period
+        MessageBytes host = MessageBytes.newInstance();
+        host.setString("iowejoiejfoiew.");
+        MessageBytes uri = MessageBytes.newInstance();
+        uri.setString("/foo/bar/blah/bobou/foo");
+        uri.toChars();
+        uri.getCharChunk().setLimit(-1);
+
+        mapper.map(host, uri, null, mappingData);
+        assertEquals("blah7", mappingData.host.getName());
+        assertEquals("context2", mappingData.context.getName());
+        assertEquals("wrapper5", mappingData.wrapper.getName());
+        // The host name must not be modified by the mapping
+        assertEquals("iowejoiejfoiew.", host.toString());
+
+        mappingData.recycle();
+        MessageBytes wildcard = MessageBytes.newInstance();
+        wildcard.setString("foo.net.");
+        mapper.map(wildcard, uri, null, mappingData);
+        assertEquals("blah16", mappingData.host.getName());
+        assertEquals("foo.net.", wildcard.toString());
+
+        // An empty host name uses the default host
+        mappingData.recycle();
+        MessageBytes empty = MessageBytes.newInstance();
+        empty.setString("");
+        mapper.map(empty, uri, null, mappingData);
+        assertEquals("blah3", mappingData.host.getName());
+    }
+
+    @Test
     public void testAddRemoveContextVersion() throws Exception {
         final String hostName = "iowejoiejfoiew";
         final int iowPos = 4;
